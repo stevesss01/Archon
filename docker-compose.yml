@@ -1,0 +1,52 @@
+name: archon
+
+services:
+
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: archon-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: archon
+      POSTGRES_PASSWORD: archon_dev
+      POSTGRES_DB: archon
+    ports:
+      - "5432:5432"
+    volumes:
+      - archon_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archon -d archon"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: archon-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - archon_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: archon-qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - archon_qdrant_data:/qdrant/storage
+
+volumes:
+  archon_postgres_data:
+  archon_redis_data:
+  archon_qdrant_data:
